@@ -7,12 +7,16 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { authenticate } from './middleware/authMiddleware.js';
 import { SqliteUserRepository } from './repositories/UserRepository.js';
 import { SqliteEventRepository } from './repositories/EventRepository.js';
+import { SqliteBookingRepository } from './repositories/BookingRepository.js';
 import { AuthService } from './services/AuthService.js';
 import { EventService } from './services/EventService.js';
+import { BookingService } from './services/BookingService.js';
 import { AuthController } from './controllers/AuthController.js';
 import { EventController } from './controllers/EventController.js';
+import { BookingController } from './controllers/BookingController.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
+import { createBookingRouter } from './routes/bookingRoutes.js';
 
 export interface AppInstance {
   app: Express;
@@ -32,12 +36,15 @@ export function createApp(overrides: Partial<AppConfig> = {}): AppInstance {
 
   const userRepo = new SqliteUserRepository(db);
   const eventRepo = new SqliteEventRepository(db);
+  const bookingRepo = new SqliteBookingRepository(db);
 
   const authService = new AuthService(userRepo, config.jwtSecret, config.jwtExpiresIn);
   const eventService = new EventService(eventRepo);
+  const bookingService = new BookingService(db, eventRepo, bookingRepo);
 
   const authController = new AuthController(authService);
   const eventController = new EventController(eventService);
+  const bookingController = new BookingController(bookingService);
 
   const app = express();
   app.use(cors({ origin: config.corsOrigin === '*' ? true : config.corsOrigin }));
@@ -48,7 +55,8 @@ export function createApp(overrides: Partial<AppConfig> = {}): AppInstance {
   });
 
   app.use('/api/auth', createAuthRouter(authController, authMiddleware));
-  app.use('/api/events', createEventRouter(eventController, authMiddleware));
+  app.use('/api/events', createEventRouter(eventController, bookingController, authMiddleware));
+  app.use('/api/bookings', createBookingRouter(bookingController, authMiddleware));
 
   app.use(errorHandler);
 
