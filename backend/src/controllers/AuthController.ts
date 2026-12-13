@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { AuthService } from '../services/AuthService.js';
-import { UnauthorizedError } from '../errors/AppError.js';
+import { getAuthenticatedUser } from '../middleware/authMiddleware.js';
 
 /**
  * Express request handlers for authentication endpoints.
@@ -28,10 +28,8 @@ export class AuthController {
 
   me = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError();
-      }
-      const user = this.authService.getProfile(req.user.id);
+      const authUser = getAuthenticatedUser(req);
+      const user = this.authService.getProfile(authUser.id);
       res.status(200).json({ user });
     } catch (err) {
       next(err);

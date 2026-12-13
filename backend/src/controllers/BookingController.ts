@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { UnauthorizedError } from '../errors/AppError.js';
+import { getAuthenticatedUser } from '../middleware/authMiddleware.js';
 import type { BookingService } from '../services/BookingService.js';
 
 /**
@@ -10,11 +10,9 @@ export class BookingController {
 
   book = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError();
-      }
+      const authUser = getAuthenticatedUser(req);
       const result = this.bookingService.bookTickets(
-        req.user.id,
+        authUser.id,
         String(req.params.id),
         req.body?.tickets,
       );
@@ -38,10 +36,8 @@ export class BookingController {
 
   myBookings = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError();
-      }
-      const bookings = this.bookingService.getUserBookings(req.user.id);
+      const authUser = getAuthenticatedUser(req);
+      const bookings = this.bookingService.getUserBookings(authUser.id);
       res.status(200).json({ bookings });
     } catch (err) {
       next(err);
@@ -50,11 +46,9 @@ export class BookingController {
 
   cancel = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError();
-      }
+      const authUser = getAuthenticatedUser(req);
       const result = this.bookingService.cancelBooking(
-        req.user.id,
+        authUser.id,
         String(req.params.id),
       );
       res.status(200).json(result);

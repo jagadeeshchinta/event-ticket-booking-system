@@ -51,6 +51,16 @@ export function authenticate(jwtSecret: string) {
 }
 
 /**
+ * Returns the authenticated user or throws UnauthorizedError if missing.
+ */
+export function getAuthenticatedUser(req: Request): AuthenticatedUser {
+  if (!req.user) {
+    throw new UnauthorizedError('Authentication required');
+  }
+  return req.user;
+}
+
+/**
  * Enforces that the authenticated caller holds the ADMIN role.
  */
 export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
