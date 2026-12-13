@@ -6,9 +6,13 @@ import { createDatabase } from './db/database.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authenticate } from './middleware/authMiddleware.js';
 import { SqliteUserRepository } from './repositories/UserRepository.js';
+import { SqliteEventRepository } from './repositories/EventRepository.js';
 import { AuthService } from './services/AuthService.js';
+import { EventService } from './services/EventService.js';
 import { AuthController } from './controllers/AuthController.js';
+import { EventController } from './controllers/EventController.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createEventRouter } from './routes/eventRoutes.js';
 
 export interface AppInstance {
   app: Express;
@@ -27,8 +31,13 @@ export function createApp(overrides: Partial<AppConfig> = {}): AppInstance {
   const authMiddleware = authenticate(config.jwtSecret);
 
   const userRepo = new SqliteUserRepository(db);
+  const eventRepo = new SqliteEventRepository(db);
+
   const authService = new AuthService(userRepo, config.jwtSecret, config.jwtExpiresIn);
+  const eventService = new EventService(eventRepo);
+
   const authController = new AuthController(authService);
+  const eventController = new EventController(eventService);
 
   const app = express();
   app.use(cors({ origin: config.corsOrigin === '*' ? true : config.corsOrigin }));
@@ -39,6 +48,7 @@ export function createApp(overrides: Partial<AppConfig> = {}): AppInstance {
   });
 
   app.use('/api/auth', createAuthRouter(authController, authMiddleware));
+  app.use('/api/events', createEventRouter(eventController, authMiddleware));
 
   app.use(errorHandler);
 
