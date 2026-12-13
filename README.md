@@ -104,19 +104,17 @@ Default environment values:
 - `JWT_SECRET=event-horizon-dev-secret-key-2026`
 - `CORS_ORIGIN=http://localhost:5173`
 
-### 3. Run the Backend API (Terminal 1)
+### 3. Run Both Backend & Frontend Together (Recommended)
 ```bash
-npm run dev:backend
+npm run dev
 ```
-Starts the Express API on `http://localhost:4000`, initializes the SQLite database file on disk, and seeds initial accounts and 8 upcoming sample events.
+This starts the Express API on `http://localhost:4000` (creating and seeding `./backend/data/events.db`) and the Vite React SPA on `http://localhost:5173`.
 
-### 4. Run the Frontend SPA (Terminal 2)
-```bash
-npm run dev:frontend
-```
-Starts the Vite dev server on `http://localhost:5173` (with `/api` proxied to `http://localhost:4000`).
+Or run them in separate terminals:
+- **Terminal 1 (Backend):** `npm run dev:backend`
+- **Terminal 2 (Frontend):** `npm run dev:frontend`
 
-### 5. Demo Accounts (Pre-seeded on First Launch)
+### 4. Demo Accounts (Pre-seeded on First Launch)
 | Role | Email | Password | Capabilities |
 | :--- | :--- | :--- | :--- |
 | **Member** | `user@eventhorizon.dev` | `User@123` | Browse/search upcoming events, book tickets, cancel own bookings |

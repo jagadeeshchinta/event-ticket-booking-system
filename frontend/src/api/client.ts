@@ -42,8 +42,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const fallbackMessage =
+      response.status >= 500
+        ? 'Backend API server is unreachable or returned an error. Ensure the backend is running on port 4000.'
+        : `Request failed (${response.status})`;
     throw new ApiError(
-      data.error ?? `Request failed (${response.status})`,
+      data.error ?? fallbackMessage,
       response.status,
       data.code,
     );

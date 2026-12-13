@@ -4,6 +4,7 @@
   "private": true,
   "description": "Full-stack Event Ticket Booking System (TDD Kata)",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "test:backend": "npm --prefix backend test",
